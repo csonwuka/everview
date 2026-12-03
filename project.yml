@@ -1,0 +1,60 @@
+name: Everview
+options:
+  bundleIdPrefix: app.everview
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+
+configFiles:
+  Debug: Config/Base.xcconfig
+  Release: Config/Base.xcconfig
+
+packages:
+  EverviewCore:
+    path: Packages/EverviewCore
+
+targets:
+  Everview:
+    type: application
+    platform: macOS
+    sources:
+      - path: Everview
+    dependencies:
+      - package: EverviewCore
+    info:
+      path: Everview/Info.plist
+      properties:
+        CFBundleDisplayName: Everview
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.utilities
+        LSUIElement: true
+        NSHumanReadableCopyright: ""
+        GeminiAPIKey: $(GEMINI_API_KEY)
+        GeminiModel: $(GEMINI_MODEL)
+        UnsplashAccessKey: $(UNSPLASH_ACCESS_KEY)
+        EverviewServerHost: $(EVERVIEW_SERVER_HOST)
+    settings:
+      base:
+        PRODUCT_NAME: Everview
+        PRODUCT_BUNDLE_IDENTIFIER: app.everview.Everview
+        MARKETING_VERSION: 0.1.0
+        CURRENT_PROJECT_VERSION: 1
+        SWIFT_VERSION: "5.0"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_HARDENED_RUNTIME: YES
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_IDENTITY: "-"
+        ENABLE_USER_SCRIPT_SANDBOXING: YES
+
+schemes:
+  Everview:
+    build:
+      targets:
+        Everview: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - package: EverviewCore/EverviewCoreTests

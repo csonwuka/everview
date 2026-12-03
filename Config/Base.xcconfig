@@ -1,0 +1,12 @@
+// Shared build settings. API keys are injected into Info.plist from these values.
+// Put real keys in Config/Secrets.xcconfig (gitignored) — see Secrets.example.xcconfig.
+
+GEMINI_API_KEY =
+UNSPLASH_ACCESS_KEY =
+GEMINI_MODEL = gemini-flash-latest
+
+// Everview key server (server/worker.js). Host only, no https:// (xcconfig treats // as a comment).
+// When set, the app gets photos and search ideas from the server and needs no API keys of its own.
+EVERVIEW_SERVER_HOST =
+
+#include? "Secrets.xcconfig"
