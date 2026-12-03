@@ -20,8 +20,9 @@ fi
 
 echo "› Building Everview $VERSION (server: $HOST)…"
 xcodegen generate >/dev/null
+# generic/platform=macOS builds a universal app (Apple Silicon + Intel).
 xcodebuild -project Everview.xcodeproj -scheme Everview -configuration Release \
-  -derivedDataPath build/release \
+  -destination 'generic/platform=macOS' -derivedDataPath build/release \
   GEMINI_API_KEY= UNSPLASH_ACCESS_KEY= \
   build -quiet
 
@@ -38,6 +39,12 @@ for key in GeminiAPIKey UnsplashAccessKey; do
 done
 if [[ "$(/usr/libexec/PlistBuddy -c 'Print :EverviewServerHost' "$PLIST")" != "$HOST" ]]; then
   echo "ERROR: the app doesn't point at $HOST." >&2
+  exit 1
+fi
+
+ARCHS_BUILT=$(lipo -archs "$APP/Contents/MacOS/Everview")
+if [[ "$ARCHS_BUILT" != *arm64* || "$ARCHS_BUILT" != *x86_64* ]]; then
+  echo "ERROR: expected a universal app, got: $ARCHS_BUILT" >&2
   exit 1
 fi
 

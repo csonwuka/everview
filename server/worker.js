@@ -95,21 +95,28 @@ async function expand(request, env, ctx) {
   const cached = await cache.match(cacheKey);
   if (cached) return cached;
 
-  const model = env.GEMINI_MODEL || "gemini-flash-latest";
-  const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
-      body: JSON.stringify({
-        contents: [{ role: "user", parts: [{ text: prompt(description, avoiding) }] }],
-        generationConfig: { responseMimeType: "application/json", temperature: 1.0 },
-      }),
-    }
-  );
-  if (!response.ok) {
-    console.error("Gemini error", response.status, await response.text());
-    return json({ error: "Gemini request failed" }, 502);
+  // Google's models are sometimes overloaded (HTTP 503) or rate limited (429). When that happens,
+  // fall back to the lighter Flash-Lite model, which is usually available.
+  const models = [env.GEMINI_MODEL || "gemini-flash-latest", "gemini-flash-lite-latest"];
+  let response = null;
+  for (const model of [...new Set(models)]) {
+    response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: [{ text: prompt(description, avoiding) }] }],
+          generationConfig: { responseMimeType: "application/json", temperature: 1.0 },
+        }),
+      }
+    );
+    if (response.ok) break;
+    console.error("Gemini error", model, response.status, await response.text());
+    if (![429, 500, 503].includes(response.status)) break; // a real error (e.g. bad key): don't retry
+  }
+  if (!response || !response.ok) {
+    return json({ error: "Gemini request failed", status: response ? response.status : 0 }, 502);
   }
   const data = await response.json();
   const text = (data.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("");
