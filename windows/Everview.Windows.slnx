@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Everview.Core/Everview.Core.csproj" />
+    <Project Path="src/Everview.App/Everview.App.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Everview.Core.Tests/Everview.Core.Tests.csproj" />
+  </Folder>
+</Solution>

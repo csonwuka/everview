@@ -11,3 +11,9 @@ DerivedData/
 *.xcworkspace/xcuserdata/
 
 .DS_Store
+
+# .NET (Windows app)
+bin/
+obj/
+*.user
+.vs/
